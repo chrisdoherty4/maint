@@ -68,6 +68,40 @@
   background: @bg;
 }
 
+// Top app bar matching Home Assistant's native panels (menu button on narrow screens).
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 56px;
+  padding: 0 12px;
+  background-color: var(--app-header-background-color);
+  color: var(--app-header-text-color, var(--primary-text-color));
+  border-bottom: var(--app-header-border-bottom, none);
+
+  ha-menu-button {
+    margin-inline: -4px 20px;
+  }
+
+  .main-title {
+    margin: 0 0 0 24px;
+    flex: 1;
+    min-width: 0;
+    font-size: 20px;
+    font-weight: 400;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  ha-menu-button + .main-title {
+    margin-inline-start: 0;
+  }
+}
+
 .container {
   padding: @panel-padding;
   max-width: @panel-width;
