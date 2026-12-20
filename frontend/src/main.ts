@@ -71,6 +71,8 @@ export class MaintPanel extends LitElement {
   private readonly taskListFeature = new TaskListFeature();
 
   @property({ attribute: false }) public hass?: HassConnection;
+  // Set by Home Assistant: true when the sidebar is hidden (mobile / narrow viewport).
+  @property({ type: Boolean }) public narrow = false;
 
   @state() private dataState: TaskListState = this.dataController.state;
   @state() private busy = false;
@@ -259,10 +261,15 @@ export class MaintPanel extends LitElement {
     const formDisabled = !this.dataState.selectedEntryId;
 
     return html`
+      <div class="toolbar">
+        ${this.narrow
+        ? html`<ha-menu-button .hass=${this.hass} .narrow=${this.narrow}></ha-menu-button>`
+        : nothing}
+        <h1 class="main-title">${this.panelText("title")}</h1>
+      </div>
       <div class="container">
         <div class="page-header">
           <div class="title-block">
-            <h1>${this.panelText("title")}</h1>
             <p class="subtext">${this.panelText("subtitle")}</p>
           </div>
         </div>
