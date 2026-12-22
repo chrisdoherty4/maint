@@ -1031,14 +1031,14 @@ var MaintDatePicker = class extends i4 {
     return 1;
   }
   weekdayLabels(locale, weekStart) {
-    const base = new Date(2024, 0, 1);
+    const base = new Date(2024, 0, 7);
     const labels = Array.from({ length: 7 }, (_2, index) => {
       const day = new Date(base);
       day.setDate(base.getDate() + index);
       try {
         return new Intl.DateTimeFormat(locale, { weekday: "short" }).format(day);
       } catch {
-        return ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][index];
+        return ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][index];
       }
     });
     const rotated = labels.slice(weekStart).concat(labels.slice(0, weekStart));
