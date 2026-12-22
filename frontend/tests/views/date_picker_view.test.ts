@@ -31,3 +31,33 @@ describe("maint-date-picker", () => {
     expect(event.detail).toEqual({ value: "2024-02-15" });
   });
 });
+
+describe("maint-date-picker weekday header", () => {
+  // weekStart is 0/7 for Sunday, 1 for Monday, 6 for Saturday
+  it.each([
+    { weekStart: 1, first: "Mon" },
+    { weekStart: 7, first: "Sun" },
+    { weekStart: 0, first: "Sun" },
+    { weekStart: 6, first: "Sat" }
+  ])("lines up with the dates for weekStart $weekStart", async ({ weekStart, first }) => {
+    const picker = await fixture<HTMLElement>(html`
+      <maint-date-picker
+        .open=${true}
+        .value=${"2026-12-15"}
+        .locale=${"en"}
+        .weekStart=${weekStart}
+      ></maint-date-picker>
+    `);
+
+    const header = Array.from(picker.querySelectorAll(".date-picker-weekdays span"), (label) =>
+      label.textContent?.trim()
+    );
+    const selected = Array.from(picker.querySelectorAll(".date-picker-day")).findIndex((day) =>
+      day.classList.contains("selected")
+    );
+
+    expect(header[0]).toBe(first);
+    // 2026-12-15 is a Tuesday
+    expect(header[selected % 7]).toBe("Tue");
+  });
+});

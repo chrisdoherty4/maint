@@ -148,14 +148,15 @@ export class MaintDatePicker extends LitElement {
   }
 
   private weekdayLabels(locale: string | undefined, weekStart: number): string[] {
-    const base = new Date(2024, 0, 1);
+    // A Sunday, so that labels are indexed like Date.getDay()
+    const base = new Date(2024, 0, 7);
     const labels = Array.from({ length: 7 }, (_, index) => {
       const day = new Date(base);
       day.setDate(base.getDate() + index);
       try {
         return new Intl.DateTimeFormat(locale, { weekday: "short" }).format(day);
       } catch {
-        return ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][index];
+        return ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][index];
       }
     });
 
