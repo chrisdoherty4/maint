@@ -1,1 +1,4 @@
 * text=auto eol=lf
+
+# Built from /frontend, collapsed in GitHub diffs
+custom_components/maint/frontend/** linguist-generated=true
