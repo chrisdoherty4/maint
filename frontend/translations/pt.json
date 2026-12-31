@@ -51,6 +51,8 @@
     },
     "labels": {
       "due": "Pendente",
+      "overdue_one": "{count} dia de atraso",
+      "overdue_other": "{count} dias de atraso",
       "next_scheduled": "Próximo agendamento",
       "schedule": "Programação"
     },

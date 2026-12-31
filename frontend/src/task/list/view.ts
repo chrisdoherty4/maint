@@ -2,7 +2,7 @@ import { html, LitElement, nothing } from "lit";
 import { customElement, property } from "lit/decorators.js";
 
 import type { HassConnection, MaintTask } from "../index.js";
-import { formatDate, formatRecurrence, nextScheduled, parseIsoDate } from "../../formatting.js";
+import { daysOverdue, formatDate, formatRecurrence, nextScheduled } from "../../formatting.js";
 
 @customElement("maint-task-row")
 export class MaintTaskRow extends LitElement {
@@ -10,7 +10,7 @@ export class MaintTaskRow extends LitElement {
   @property({ attribute: false }) public hass?: HassConnection;
   @property({ type: Boolean }) public busy = false;
   @property({ type: Boolean }) public editing = false;
-  @property({ type: Boolean }) public due = false;
+  @property({ attribute: false }) public overdueDays: number | null = null;
   @property({ attribute: false }) public panelText?: (key: string, ...args: Array<string | number>) => string;
   @property({ attribute: false }) public localizeText?: (key: string, ...args: Array<string | number>) => string;
 
@@ -29,14 +29,15 @@ export class MaintTaskRow extends LitElement {
     const completeLabel = this.panelText("buttons.mark_complete");
     const deleteLabel = this.panelText("buttons.delete");
     const actionsDisabled = this.busy || this.editing;
-    const rowClass = this.due ? "task-row due" : "task-row";
+    const dueLabel = this.dueLabel();
+    const rowClass = dueLabel ? "task-row due" : "task-row";
 
     return html`
       <div class=${rowClass} data-task-row=${task.task_id} role="listitem">
         <div class="task-details">
           <div class="task-description-line">
             <div class="task-description">${task.description}</div>
-            ${this.due ? html`<span class="pill pill-due">${this.panelText("labels.due")}</span>` : nothing}
+            ${dueLabel ? html`<span class="pill pill-due">${dueLabel}</span>` : nothing}
           </div>
           <div class="task-meta">
             <div class="task-meta-column">
@@ -93,6 +94,17 @@ export class MaintTaskRow extends LitElement {
         </div>
       </div>
     `;
+  }
+
+  private dueLabel(): string | null {
+    const days = this.overdueDays;
+    if (days === null || days < 0 || !this.panelText) {
+      return null;
+    }
+    if (days === 0) {
+      return this.panelText("labels.due");
+    }
+    return this.panelText(days === 1 ? "labels.overdue_one" : "labels.overdue_other", "count", days);
   }
 
   private handleComplete(): void {
@@ -167,7 +179,7 @@ export class MaintTaskList extends LitElement {
                     .hass=${this.hass}
                     .busy=${this.busy}
                     .editing=${this.editing}
-                    .due=${this.isTaskDue(task)}
+                    .overdueDays=${daysOverdue(task)}
                     .panelText=${this.panelText}
                     .localizeText=${this.localizeText}
                     @complete-task=${(event: CustomEvent<{ taskId: string }>) =>
@@ -186,21 +198,5 @@ export class MaintTaskList extends LitElement {
 
   private forward(name: string, detail: unknown): void {
     this.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true }));
-  }
-
-  private isTaskDue(task: MaintTask): boolean {
-    const next = nextScheduled(task);
-    if (!next) {
-      return false;
-    }
-
-    const nextDate = parseIsoDate(next);
-    if (!nextDate) {
-      return false;
-    }
-
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    return nextDate <= today;
   }
 }

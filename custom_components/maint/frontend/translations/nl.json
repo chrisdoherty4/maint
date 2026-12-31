@@ -49,6 +49,8 @@
     },
     "labels": {
       "due": "Verlopen",
+      "overdue_one": "{count} dag te laat",
+      "overdue_other": "{count} dagen te laat",
       "next_scheduled": "Volgende gepland",
       "schedule": "Schema"
     },

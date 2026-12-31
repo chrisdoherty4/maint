@@ -8,7 +8,7 @@ binary sensor for every task, keeps the schedule in sync through the UI and webs
 
 ## Features
 - Built-in Maintenance panel installs alongside the integration so you can create, edit, delete, and
-  mark tasks complete for any Maint entry.
+  mark tasks complete for any Maint entry, and see how many days a due task is overdue.
 - Per-task binary sensors with stable object IDs and helpful attributes (`entry_id`, `task_id`,
   `last_completed`, `next_scheduled`) for automations.
 - A summary sensor per entry that counts due tasks and lists their binary sensors in `due_tasks`

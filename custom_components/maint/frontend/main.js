@@ -893,6 +893,16 @@ var nextScheduled = (task) => {
   }
   return task.next_scheduled ?? null;
 };
+var daysOverdue = (task, now = /* @__PURE__ */ new Date()) => {
+  const next = nextScheduled(task);
+  const due = next ? parseIsoDate(next) : null;
+  if (!due) {
+    return null;
+  }
+  const dueDay = Date.UTC(due.getFullYear(), due.getMonth(), due.getDate());
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((today - dueDay) / 864e5);
+};
 
 // src/task/date.ts
 var currentDateIso = () => {
@@ -1200,7 +1210,7 @@ var MaintTaskRow = class extends i4 {
     super(...arguments);
     this.busy = false;
     this.editing = false;
-    this.due = false;
+    this.overdueDays = null;
   }
   createRenderRoot() {
     return this;
@@ -1214,13 +1224,14 @@ var MaintTaskRow = class extends i4 {
     const completeLabel = this.panelText("buttons.mark_complete");
     const deleteLabel = this.panelText("buttons.delete");
     const actionsDisabled = this.busy || this.editing;
-    const rowClass = this.due ? "task-row due" : "task-row";
+    const dueLabel = this.dueLabel();
+    const rowClass = dueLabel ? "task-row due" : "task-row";
     return x`
       <div class=${rowClass} data-task-row=${task.task_id} role="listitem">
         <div class="task-details">
           <div class="task-description-line">
             <div class="task-description">${task.description}</div>
-            ${this.due ? x`<span class="pill pill-due">${this.panelText("labels.due")}</span>` : E}
+            ${dueLabel ? x`<span class="pill pill-due">${dueLabel}</span>` : E}
           </div>
           <div class="task-meta">
             <div class="task-meta-column">
@@ -1278,6 +1289,16 @@ var MaintTaskRow = class extends i4 {
       </div>
     `;
   }
+  dueLabel() {
+    const days = this.overdueDays;
+    if (days === null || days < 0 || !this.panelText) {
+      return null;
+    }
+    if (days === 0) {
+      return this.panelText("labels.due");
+    }
+    return this.panelText(days === 1 ? "labels.overdue_one" : "labels.overdue_other", "count", days);
+  }
   handleComplete() {
     if (!this.task) {
       return;
@@ -1328,8 +1349,8 @@ __decorateClass([
   n4({ type: Boolean })
 ], MaintTaskRow.prototype, "editing", 2);
 __decorateClass([
-  n4({ type: Boolean })
-], MaintTaskRow.prototype, "due", 2);
+  n4({ attribute: false })
+], MaintTaskRow.prototype, "overdueDays", 2);
 __decorateClass([
   n4({ attribute: false })
 ], MaintTaskRow.prototype, "panelText", 2);
@@ -1364,7 +1385,7 @@ var MaintTaskList = class extends i4 {
                     .hass=${this.hass}
                     .busy=${this.busy}
                     .editing=${this.editing}
-                    .due=${this.isTaskDue(task)}
+                    .overdueDays=${daysOverdue(task)}
                     .panelText=${this.panelText}
                     .localizeText=${this.localizeText}
                     @complete-task=${(event) => this.forward("complete-task", event.detail)}
@@ -1379,19 +1400,6 @@ var MaintTaskList = class extends i4 {
   }
   forward(name, detail) {
     this.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true }));
-  }
-  isTaskDue(task) {
-    const next = nextScheduled(task);
-    if (!next) {
-      return false;
-    }
-    const nextDate = parseIsoDate(next);
-    if (!nextDate) {
-      return false;
-    }
-    const today = /* @__PURE__ */ new Date();
-    today.setHours(0, 0, 0, 0);
-    return nextDate <= today;
   }
 };
 __decorateClass([
@@ -2932,6 +2940,8 @@ var de_default = {
     },
     labels: {
       due: "F\xE4llig",
+      overdue_one: "{count} Tag \xFCberf\xE4llig",
+      overdue_other: "{count} Tage \xFCberf\xE4llig",
       next_scheduled: "N\xE4chste Planung",
       schedule: "Plan"
     },
@@ -3047,6 +3057,8 @@ var en_default = {
     },
     labels: {
       due: "Due",
+      overdue_one: "{count} day overdue",
+      overdue_other: "{count} days overdue",
       next_scheduled: "Next scheduled",
       schedule: "Schedule"
     },
@@ -3162,6 +3174,8 @@ var es_default = {
     },
     labels: {
       due: "Pendiente",
+      overdue_one: "{count} d\xEDa de retraso",
+      overdue_other: "{count} d\xEDas de retraso",
       next_scheduled: "Pr\xF3xima programaci\xF3n",
       schedule: "Programa"
     },
@@ -3277,6 +3291,8 @@ var fr_default = {
     },
     labels: {
       due: "\xC9chue",
+      overdue_one: "{count} jour de retard",
+      overdue_other: "{count} jours de retard",
       next_scheduled: "Prochaine \xE9ch\xE9ance",
       schedule: "R\xE9currence"
     },
@@ -3392,6 +3408,8 @@ var nl_default = {
     },
     labels: {
       due: "Verlopen",
+      overdue_one: "{count} dag te laat",
+      overdue_other: "{count} dagen te laat",
       next_scheduled: "Volgende gepland",
       schedule: "Schema"
     },
@@ -3509,6 +3527,8 @@ var pt_default = {
     },
     labels: {
       due: "Pendente",
+      overdue_one: "{count} dia de atraso",
+      overdue_other: "{count} dias de atraso",
       next_scheduled: "Pr\xF3ximo agendamento",
       schedule: "Programa\xE7\xE3o"
     },
