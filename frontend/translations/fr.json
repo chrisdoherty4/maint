@@ -49,6 +49,8 @@
     },
     "labels": {
       "due": "Échue",
+      "overdue_one": "{count} jour de retard",
+      "overdue_other": "{count} jours de retard",
       "next_scheduled": "Prochaine échéance",
       "schedule": "Récurrence"
     },

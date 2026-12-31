@@ -49,6 +49,8 @@
     },
     "labels": {
       "due": "Due",
+      "overdue_one": "{count} day overdue",
+      "overdue_other": "{count} days overdue",
       "next_scheduled": "Next scheduled",
       "schedule": "Schedule"
     },

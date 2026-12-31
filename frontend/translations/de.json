@@ -49,6 +49,8 @@
     },
     "labels": {
       "due": "Fällig",
+      "overdue_one": "{count} Tag überfällig",
+      "overdue_other": "{count} Tage überfällig",
       "next_scheduled": "Nächste Planung",
       "schedule": "Plan"
     },

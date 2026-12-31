@@ -412,3 +412,17 @@ export const nextScheduled = (task: MaintTask | null | undefined): string | null
 
   return task.next_scheduled ?? null;
 };
+
+/** Calendar days since the task was due: 0 when due today, negative when upcoming, null when unscheduled. */
+export const daysOverdue = (task: MaintTask, now: Date = new Date()): number | null => {
+  const next = nextScheduled(task);
+  const due = next ? parseIsoDate(next) : null;
+  if (!due) {
+    return null;
+  }
+
+  // Compare in UTC so daylight saving changes don't shift the day count.
+  const dueDay = Date.UTC(due.getFullYear(), due.getMonth(), due.getDate());
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((today - dueDay) / 86_400_000);
+};
